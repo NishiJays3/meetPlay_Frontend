@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef6f2;
+  --color-brand-100: #d5eadf;
+  --color-brand-200: #abd4bf;
+  --color-brand-300: #79b89b;
+  --color-brand-400: #4a9a76;
+  --color-brand-500: #2f7d5c;
+  --color-brand-600: #226348;
+  --color-brand-700: #1c4f3a;
+  --color-brand-800: #183f30;
+  --color-brand-900: #123027;
+
+  --color-ink-50: #f6f7f9;
+  --color-ink-100: #eceef2;
+  --color-ink-200: #d5dae1;
+  --color-ink-300: #b0bac7;
+  --color-ink-400: #8593a5;
+  --color-ink-500: #647287;
+  --color-ink-600: #4e5a6e;
+  --color-ink-700: #3f4859;
+  --color-ink-800: #2b3240;
+  --color-ink-900: #171c26;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+
+  --shadow-elevated: 0 20px 45px -15px rgba(23, 28, 38, 0.25);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
