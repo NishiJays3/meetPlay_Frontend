@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Logo'
+import { login, homePathForRole, type Role } from '../lib/auth'
 
 const highlights = [
   'Book amenities in real time',
@@ -9,7 +10,34 @@ const highlights = [
 ]
 
 export default function LoginPage() {
+  const navigate = useNavigate()
+  const [role, setRole] = useState<Role>('resident')
   const [showPassword, setShowPassword] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    setSubmitting(true)
+    try {
+      const user = await login(email, password)
+      // Enforce the selected role matches the account's actual role.
+      if (user.role !== role) {
+        setError(
+          `These credentials belong to a ${user.role} account, not a ${role} account.`
+        )
+        return
+      }
+      navigate(homePathForRole(user.role))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <main className="flex min-h-screen flex-col lg:flex-row">
@@ -70,27 +98,62 @@ export default function LoginPage() {
 
           <div className="mt-10 lg:mt-0">
             <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
-              Resident Login
+              {role === 'admin' ? 'Admin Login' : 'Resident Login'}
             </h1>
             <p className="mt-2 text-sm text-ink-500">
-              Sign in with your registered flat credentials to continue.
+              {role === 'admin'
+                ? 'Sign in to the society management console.'
+                : 'Sign in with your registered credentials to continue.'}
             </p>
           </div>
 
-          <form className="mt-8 space-y-5" onSubmit={(e) => e.preventDefault()}>
+          {/* Role selector */}
+          <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-ink-100 p-1">
+            {(['resident', 'admin'] as Role[]).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => {
+                  setRole(r)
+                  setError(null)
+                }}
+                aria-pressed={role === r}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold capitalize transition-all ${
+                  role === r
+                    ? 'bg-white text-brand-700 shadow-sm'
+                    : 'text-ink-500 hover:text-ink-700'
+                }`}
+              >
+                Login as {r}
+              </button>
+            ))}
+          </div>
+
+          <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="email"
                 className="block text-sm font-medium text-ink-800"
               >
-                Email or Flat ID
+                Email
               </label>
               <input
                 id="email"
                 name="email"
-                type="text"
+                type="email"
                 autoComplete="username"
-                placeholder="you@example.com / A-1204"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
                 className="mt-2 block w-full rounded-lg border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 shadow-sm outline-none transition-colors placeholder:text-ink-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
               />
             </div>
@@ -116,6 +179,8 @@ export default function LoginPage() {
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className="block w-full rounded-lg border border-ink-200 bg-white px-3.5 py-2.5 pr-11 text-sm text-ink-900 shadow-sm outline-none transition-colors placeholder:text-ink-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
                 />
@@ -167,9 +232,10 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+              disabled={submitting}
+              className="inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Sign in
+              {submitting ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
 
